@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INSTI 1 | Module 11 Quiz Review</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #f0f4f8;
+      --card-bg: #ffffff;
+      --text-primary: #2d3748;
+      --text-muted: #4a5568;
+      --accent: #5b7db1;
+      --correct-bg: #d1e7dd;
+      --correct-border: #badbcc;
+      --correct-text: #0f5132;
+      --wrong-bg: #f8d7da;
+      --wrong-border: #f5c2c7;
+      --wrong-text: #842029;
+      --explanation-bg: #f8f9fa;
+    }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.7;
+      padding-bottom: 4rem;
+    }
+    .quiz-header {
+      background: linear-gradient(135deg, #6a8caf 0%, #8ba1c5 100%);
+      color: #fff;
+      padding: 2.5rem 0;
+      margin-bottom: 2rem;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .quiz-header h1 { font-weight: 600; letter-spacing: -0.5px; }
+    .quiz-header p { opacity: 0.9; font-size: 1.1rem; }
+    .question-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      padding: 1.5rem;
+      margin-bottom: 1.8rem;
+      border-left: 5px solid var(--accent);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .question-text { font-weight: 600; font-size: 1.05rem; margin-bottom: 1rem; }
+    .option-group { display: flex; flex-direction: column; gap: 0.5rem; }
+    .option-label {
+      display: block;
+      padding: 0.85rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .option-label:hover { background: #edf2f7; border-color: #cbd5e1; }
+    .option-label input { display: none; }
+    .option-label.selected { background: #e6f0ff; border-color: var(--accent); font-weight: 500; }
+    .option-label.correct { background: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; }
+    .option-label.wrong { background: var(--wrong-bg) !important; border-color: var(--wrong-border) !important; color: var(--wrong-text) !important; }
+    .explanation {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem 1.2rem;
+      background: var(--explanation-bg);
+      border-radius: 10px;
+      border-left: 4px solid #9ca3af;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+    .explanation strong { color: var(--text-primary); }
+    .score-banner {
+      display: none;
+      text-align: center;
+      background: var(--card-bg);
+      padding: 1.5rem;
+      border-radius: 14px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      margin-bottom: 2rem;
+    }
+    .score-num { font-size: 2.5rem; font-weight: 700; color: var(--accent); }
+    .btn-submit {
+      background: var(--accent);
+      border: none;
+      padding: 0.9rem 2.5rem;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+    .btn-submit:hover { background: #4a6b94; transform: translateY(-2px); }
+    .btn-reset { margin-top: 1rem; background: #6c757d; color: #fff; border: none; padding: 0.7rem 2rem; border-radius: 8px; }
+    .btn-reset:hover { background: #5a6268; }
+    @media (max-width: 768px) {
+      .question-card { padding: 1.2rem; }
+      .quiz-header { padding: 2rem 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="quiz-header text-center">
+    <div class="container">
+      <h1>📖 Module 11 Quiz Review</h1>
+      <p>"My Father Goes to Court" by Carlos Bulosan | INSTI 1</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="score-display" class="score-banner">
+      <h3>Your Final Score</h3>
+      <div class="score-num" id="score-value">0/50</div>
+      <p class="mt-2" id="score-message"></p>
+      <button class="btn-reset" onclick="location.reload()">🔄 Retake Quiz</button>
+    </div>
+
+    <form id="quiz-form">
+      <div id="questions-container"></div>
+      <div class="text-center mt-4 mb-5">
+        <button type="submit" class="btn btn-submit text-white">Submit Answers</button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    // ================= DATA: 50 QUESTIONS =================
+    const quizData = [
+      { q: "According to the module, where was 'My Father Goes to Court' originally published?", options: ["The Laughter of My Father", "America is in the Heart", "The Philippine Review", "Luzon Monthly"], correct: 0, explanation: "The story is part of Carlos Bulosan's 1940s collection *The Laughter of My Father*, which blends humor with social commentary on Filipino life." },
+      { q: "What year is explicitly mentioned as when the flood destroyed Father's farm?", options: ["1910", "1915", "1918", "1920"], correct: 2, explanation: "The text states: 'Father’s farm had been destroyed in 1918 by one of our sudden Philippine floods,' setting the timeline for the family's move to town." },
+      { q: "What primarily caused the narrator's family to relocate from the country to the town?", options: ["A job offer in Manila", "The 1918 flood destroying their farm", "A family dispute with neighbors", "Government relocation policy"], correct: 1, explanation: "The flood ruined their agricultural livelihood, forcing them to adapt to town life while retaining their rural resilience and values." },
+      { q: "How did the rich family's children typically behave compared to the poor family's children?", options: ["Played outside all day", "Stayed inside with windows closed", "Attended a private school abroad", "Worked as street vendors"], correct: 1, explanation: "While the poor children played and sang in the sun, the rich children remained indoors with closed windows, symbolizing isolation and detachment from natural vitality." },
+      { q: "What did the poor family primarily 'take' from the rich man's household?", options: ["Leftover food scraps", "The aroma and 'spirit' of the cooking food", "Stolen silver coins", "Unused clothing from servants"], correct: 1, explanation: "They inhaled the wonderful smells and 'heavenly spirit' of the food through open windows, a metaphor for finding joy and nourishment without material wealth." },
+      { q: "Which natural element contributed significantly to the poor family's health?", options: ["Mountain herbs", "Cool river water and sunlight", "Daily rain showers", "Forest winds"], correct: 1, explanation: "The narrator notes they stayed healthy because they 'went out in the sun and bathed in the cool water of the river,' emphasizing nature's restorative power." },
+      { q: "What physical change occurred in the rich man's children over time?", options: ["Grew taller and stronger", "Became thin, anaemic, and pale", "Developed muscular builds", "Gained healthy weight from rich food"], correct: 1, explanation: "Despite abundant food, lack of sunlight, fresh air, and joy led to their decline, contrasting with the poor family's robust growth." },
+      { q: "How did the rich man react upon noticing the poor family's vitality?", options: ["Invited them for dinner", "Shut all his windows tightly", "Hired them as servants", "Complimented their health"], correct: 1, explanation: "Realizing their laughter and health contrasted sharply with his family's sickness, he closed all windows to block the 'contagion' of joy and vitality." },
+      { q: "What legal claim did the rich man file against the narrator's family?", options: ["Trespassing on his property", "Stealing the spirit of his wealth and food", "Damaging his windows", "Stealing household items"], correct: 1, explanation: "The complaint accused them of stealing the intangible 'spirit' of his food and wealth, reflecting the rich man's misunderstanding of joy and well-being." },
+      { q: "What item did Father borrow before going to court?", options: ["A lawyer's briefcase", "A pair of shoes from his son", "A silk tie from a neighbor", "A new hat from town"], correct: 1, explanation: "Father brushed his old Army uniform and borrowed shoes, showing dignity and resourcefulness despite poverty." },
+      { q: "How did Father initially respond to the lawyer's accusation of stealing food's spirit?", options: ["Denied it completely", "Agreed they inhaled it but denied theft", "Asked for a lawyer", "Fled the courtroom"], correct: 1, explanation: "Father strategically agreed they smelled the food but rejected the notion of 'theft,' setting up his clever defense." },
+      { q: "What did Father request before presenting his defense?", options: ["To see the complaint's children in court", "A copy of the legal code", "More time to gather evidence", "To speak with the judge privately"], correct: 0, explanation: "Seeing the thin, pale children firsthand allowed Father to visually contrast their condition with his family's health, strengthening his argument." },
+      { q: "How did Father 'repay' the rich man for the stolen spirit?", options: ["Gave him a sack of rice", "Shook coins in a hat so he could hear the 'spirit' of money", "Promised years of labor", "Transferred property title"], correct: 1, explanation: "Using the rich man's abstract logic against him, Father demonstrated that just as smell is the 'spirit' of food, the sound of shaking coins is the 'spirit' of money." },
+      { q: "What was the judge's final ruling?", options: ["Guilty with a heavy fine", "Not guilty with a warning", "Case dismissed", "Postponed for retrial"], correct: 2, explanation: "Recognizing the absurdity of the claim and appreciating Father's wit, the judge dismissed the case entirely." },
+      { q: "What happened to the rich man immediately after Father's defense?", options: ["Apologized publicly", "Fainted and fell to the floor", "Argued with his lawyer", "Requested an appeal"], correct: 1, explanation: "Overwhelmed by the public unraveling of his claim and the cleverness of the defense, he collapsed without a sound." },
+      { q: "What did Father offer the judge after winning the case?", options: ["A bag of local produce", "To let him hear his family laugh", "A donation to the court", "A formal thank-you letter"], correct: 1, explanation: "Laughter symbolizes shared humanity and resistance. The judge's loud laughter shows how joy transcends social barriers and rigid formalism." },
+      { q: "Which literary device is most prominent when describing the rich family's coughing?", options: ["Simile: 'barking of a herd of seals'", "Metaphor: 'rivers of gold'", "Personification: 'windows wept'", "Hyperbole: 'louder than thunder'"], correct: 0, explanation: "The vivid simile emphasizes the absurdity and severity of their condition, contrasting sharply with the healthy laughter of the poor family." },
+      { q: "What theme is BEST represented by the contrasting lifestyles of the two families?", options: ["Wealth guarantees happiness", "Joy and health thrive in community and nature, not isolation and greed", "Formal education is essential for success", "Legal systems always favor the powerful"], correct: 1, explanation: "Bulosan critiques materialism, showing that true well-being comes from sunlight, fresh air, laughter, and familial bonds, not hoarded wealth." },
+      { q: "Why did the rich man's lawyer fail to counter Father's defense effectively?", options: ["He lacked legal knowledge", "Father used folk wisdom and abstract logic against him", "The judge interrupted him constantly", "He sympathized with the poor family"], correct: 1, explanation: "The lawyer relied on rigid legal formalism, while Father used intuitive, culturally rooted reasoning that exposed the complaint's absurdity." },
+      { q: "What does the 'spirit of the food' metaphor primarily represent?", options: ["Nutritional value", "Intangible joy, freedom, and community that cannot be owned", "Supernatural Filipino folklore", "Taxable property"], correct: 1, explanation: "Bulosan uses the 'spirit' to show that true nourishment includes emotional and social well-being, which wealth cannot monopolize." },
+      { q: "How does the child narrator's perspective enhance the story?", options: ["Makes it purely comedic", "Presents social inequality through innocent observation", "Avoids complex themes", "Focuses only on romance"], correct: 1, explanation: "The child's voice delivers sharp social critique without bias, making the contrast between families more poignant and relatable." },
+      { q: "What role does laughter play in the story?", options: ["A sign of disrespect", "A form of resistance, community, and healing", "A distraction from poverty", "A cultural requirement"], correct: 1, explanation: "Laughter spreads contagiously, uniting neighbors and ultimately disarming the courtroom, symbolizing resilience against injustice." },
+      { q: "Which Filipino value is MOST evident in the poor family's response to hardship?", options: ["Hiya (shame)", "Bayanihan (community spirit)", "Utang na loob (debt)", "Pakikisama (conformity)"], correct: 1, explanation: "Despite poverty, they share joy, support each other, and welcome neighbors into their laughter, embodying communal resilience." },
+      { q: "What does the rich man's coughing 'day and night' symbolize?", options: ["Physical illness from pollution", "Moral and spiritual decay from isolation and greed", "Allergies from cooking smoke", "Lack of modern medicine"], correct: 1, explanation: "The persistent cough mirrors his inner emptiness and detachment from natural, communal life, contrasting with the poor family's vitality." },
+      { q: "Why is Father's old Army uniform significant?", options: ["It shows he was once wealthy", "It symbolizes dignity, service, and quiet pride", "It was required for court attendance", "It belonged to the rich man"], correct: 1, explanation: "The uniform reflects his past discipline and honor, proving that dignity isn't bought but carried through character." },
+      { q: "How do the spectators react to the rich children's appearance in court?", options: ["Cheer for the rich man", "Cover their mouths in amazement at their frailty", "Ignore them completely", "Blame the poor family"], correct: 1, explanation: "Their shock highlights the visible consequences of the rich family's isolated, joyless lifestyle." },
+      { q: "What does the courtroom setting represent in the story?", options: ["A place of absolute justice", "A stage where class tension and folk wisdom confront legal formalism", "A symbol of American influence", "A location for family reunions"], correct: 1, explanation: "The court becomes a microcosm of societal power dynamics, where Father's grassroots cleverness triumphs over institutional arrogance." },
+      { q: "Why did the rich man shut the windows after seeing the poor children?", options: ["To keep out floodwater", "Out of fear and envy of their health and joy", "To save electricity", "To prevent theft"], correct: 1, explanation: "Closing the windows is an attempt to isolate his family from the 'contagion' of happiness, ultimately worsening their condition." },
+      { q: "What does the 'molave tree' comparison symbolize about the poor boys?", options: ["They are expensive to maintain", "They are strong, resilient, and deeply rooted", "They grow slowly", "They are easily cut down"], correct: 1, explanation: "Molave is known for sturdiness in the Philippines, symbolizing the boys' physical and moral strength nurtured by nature and community." },
+      { q: "How does Bulosan use humor in this story?", options: ["To mock the poor", "To make social critique accessible and memorable", "To hide the plot's seriousness", "To please American publishers"], correct: 1, explanation: "Humor softens the sharp edges of class inequality, allowing readers to engage with protest themes without feeling overwhelmed." },
+      { q: "What does the rich man's collapse signify?", options: ["Physical victory for the poor", "The collapse of materialism when confronted with human dignity", "A medical emergency", "Legal defeat only"], correct: 1, explanation: "His fall represents the fragility of wealth-based power when faced with wisdom, community, and undeniable human truth." },
+      { q: "Which statement BEST reflects the story's view on economic progress?", options: ["Progress requires sacrificing family values", "Progress that ignores well-being and joy is fundamentally flawed", "Only the rich can drive progress", "Progress is irrelevant to rural life"], correct: 1, explanation: "Bulosan critiques progress measured only by wealth, advocating instead for holistic well-being and communal happiness." },
+      { q: "Why does the judge laugh loudest at the end?", options: ["He finds the case amusingly trivial", "He recognizes the universal truth and triumph of human spirit", "He is mocking the legal system", "He wants to please the crowd"], correct: 1, explanation: "The judge's laughter shows how wisdom and joy can transcend rigid hierarchies, uniting people in shared humanity." },
+      { q: "What does the wind carrying food aromas symbolize?", options: ["Nature's generosity and shared abundance", "Pollution from cooking", "Theft of property", "Government interference"], correct: 0, explanation: "The wind freely delivers nourishment, contrasting with the rich man's hoarding and emphasizing that joy and sustenance should be communal." },
+      { q: "How does the story challenge the assumption that wealth equals health?", options: ["By showing the rich family thriving", "By contrasting the poor family's robust health with the rich family's decline despite abundance", "By ignoring health entirely", "By blaming poverty for sickness"], correct: 1, explanation: "Bulosan dismantles the myth that money guarantees well-being, showing that lifestyle, nature, and joy are stronger determinants." },
+      { q: "What literary purpose does the river serve?", options: ["A setting for romantic encounters", "A symbol of cleansing, vitality, and continuous renewal", "A dangerous flood threat", "A boundary between classes"], correct: 1, explanation: "The river represents natural healing and life force, directly contributing to the poor family's physical and emotional health." },
+      { q: "Why is the story considered protest literature?", options: ["It calls for violent revolution", "It exposes class injustice through irony, humor, and contrast without direct confrontation", "It praises colonial rule", "It avoids social issues"], correct: 1, explanation: "Bulosan's subtle critique of economic inequality and materialism makes it a powerful, accessible form of social protest." },
+      { q: "What does Father's refusal of a lawyer demonstrate?", options: ["Ignorance of the law", "Confidence in folk wisdom and personal integrity", "Disrespect for courts", "Fear of legal fees"], correct: 1, explanation: "He trusts his lived experience and moral clarity over formal legal representation, proving that wisdom isn't institutional." },
+      { q: "How does the narrator's age (starting at four) affect the storytelling?", options: ["Makes it unreliable", "Provides an evolving, innocent lens that matures with observation", "Limits plot complexity", "Focuses on adult themes"], correct: 1, explanation: "The childhood perspective captures raw, unfiltered truth about class and human nature, making the social commentary more poignant." },
+      { q: "What does the 'sealed paper' from the police symbolize?", options: ["A wedding invitation", "The formal intrusion of systemic inequality into daily life", "A government subsidy", "A school notice"], correct: 1, explanation: "It represents how legal and economic structures weaponize privilege to criminalize joy and resilience among the poor." },
+      { q: "Why do neighbors stop and join the poor family's laughter?", options: ["To mock them", "Because joy is contagious and community-building", "To complain about noise", "To collect donations"], correct: 1, explanation: "Laughter acts as social glue, breaking isolation and demonstrating how shared happiness strengthens communal bonds." },
+      { q: "What does the rich man's lawyer's aggressive posture represent?", options: ["Legal competence", "Arrogance of institutional power and class privilege", "Friendliness", "Confusion"], correct: 1, explanation: "His pointing finger and formal aggression contrast with Father's calm, grounded wisdom, highlighting the emptiness of rigid authority." },
+      { q: "How does the story's ending reinforce its central message?", options: ["Laughter unites all classes and triumphs over formal injustice", "The rich man wins on appeal", "The poor family moves away", "The judge punishes Father"], correct: 0, explanation: "The courtroom's collective laughter shows that humanity, joy, and wisdom ultimately transcend wealth and legal technicalities." },
+      { q: "What does the phrase 'heavenly spirit' of food emphasize?", options: ["Religious doctrine", "The intangible, life-giving essence of shared experience", "Nutritional science", "Cooking techniques"], correct: 1, explanation: "It elevates food from mere sustenance to a symbol of communal joy, freedom, and emotional nourishment." },
+      { q: "Why is the story's setting in a small Luzon town significant?", options: ["It highlights urban poverty", "It grounds the narrative in authentic Filipino rural-urban transition and values", "It avoids cultural context", "It focuses on American influence"], correct: 1, explanation: "The setting reflects real Philippine socio-economic dynamics, making the story a relatable mirror of local struggles and resilience." },
+      { q: "What does Mother adding coins to the hat symbolize?", options: ["Financial ruin", "Family unity and shared participation in justice", "Secret wealth", "Legal bribery"], correct: 1, explanation: "Her contribution shows the family stands together, reinforcing that dignity and defense are collective, not individual, efforts." },
+      { q: "How does Bulosan use contrast as a literary tool?", options: ["To confuse readers", "To highlight inequality, health vs. sickness, joy vs. isolation, and nature vs. confinement", "To create romance subplots", "To promote tourism"], correct: 1, explanation: "Sharp contrasts drive the narrative, making social commentary visceral and unforgettable without heavy-handed preaching." },
+      { q: "What does the judge stepping down from his 'high chair' symbolize?", options: ["Loss of authority", "Democratization of justice and respect for grassroots wisdom", "Physical exhaustion", "Boredom"], correct: 1, explanation: "By descending, he acknowledges that true justice and wisdom often reside outside formal hierarchies." },
+      { q: "Why is this story relevant to modern readers?", options: ["It teaches legal procedures", "It reminds us that well-being includes mental, social, and emotional health, not just material wealth", "It promotes outdated values", "It focuses only on history"], correct: 1, explanation: "In an era of burnout and materialism, Bulosan's message about joy, community, and holistic health remains urgently relevant." },
+      { q: "What is the ultimate lesson of Father's courtroom strategy?", options: ["Always hire a lawyer", "Turn your opponent's flawed logic against them with calm wisdom", "Avoid courts entirely", "Wealth wins every time"], correct: 1, explanation: "Father's success proves that clarity, integrity, and creative thinking can dismantle unjust systems more effectively than aggression or privilege." }
+    ];
+
+    // ================= RENDER QUIZ =================
+    const container = document.getElementById('questions-container');
+    
+    function renderQuiz() {
+      quizData.forEach((item, index) => {
+        const qNum = index + 1;
+        let optionsHTML = '';
+        item.options.forEach((opt, optIndex) => {
+          optionsHTML += `
+            <label class="option-label" id="label_${qNum}_${optIndex}">
+              <input type="radio" name="q${qNum}" value="${optIndex}">
+              <span class="ms-2">${String.fromCharCode(65 + optIndex)}. ${opt}</span>
+            </label>`;
+        });
+
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.innerHTML = `
+          <div class="question-text">${qNum}. ${item.q}</div>
+          <div class="option-group">${optionsHTML}</div>
+          <div class="explanation" id="exp_${qNum}">
+            <strong>✅ Explanation:</strong> ${item.explanation}
+          </div>
+        `;
+        container.appendChild(card);
+
+        // Add click listener for selection styling
+        card.querySelectorAll('input[type="radio"]').forEach(input => {
+          input.addEventListener('change', function() {
+            // Clear selected class from siblings
+            card.querySelectorAll('.option-label').forEach(lbl => lbl.classList.remove('selected'));
+            // Add to current
+            this.closest('.option-label').classList.add('selected');
+          });
+        });
+      });
+    }
+
+    // ================= SUBMIT & SCORE =================
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      let score = 0;
+      const total = quizData.length;
+
+      quizData.forEach((item, index) => {
+        const qNum = index + 1;
+        const selected = document.querySelector(`input[name="q${qNum}"]:checked`);
+        const correctIndex = item.correct;
+        const selectedVal = selected ? parseInt(selected.value) : -1;
+
+        // Disable inputs after submit
+        document.querySelectorAll(`input[name="q${qNum}"]`).forEach(inp => inp.disabled = true);
+        document.querySelectorAll(`.option-label[id^="label_${qNum}_"]`).forEach(lbl => lbl.style.cursor = 'default');
+
+        // Highlight correct
+        document.getElementById(`label_${qNum}_${correctIndex}`).classList.add('correct');
+
+        if (selectedVal === correctIndex) {
+          score++;
+        } else if (selectedVal !== -1) {
+          // Highlight wrong selection
+          document.getElementById(`label_${qNum}_${selectedVal}`).classList.add('wrong');
+        } else {
+          // Unanswered: mark correct in green, show as skipped
+          document.getElementById(`label_${qNum}_${correctIndex}`).classList.add('correct');
+        }
+
+        // Show explanation
+        document.getElementById(`exp_${qNum}`).style.display = 'block';
+      });
+
+      // Display Score
+      const scoreDisplay = document.getElementById('score-display');
+      scoreDisplay.style.display = 'block';
+      document.getElementById('score-value').textContent = `${score}/${total}`;
+      
+      const msgEl = document.getElementById('score-message');
+      const pct = (score / total) * 100;
+      if (pct >= 90) msgEl.textContent = "🌟 Outstanding! You've mastered the module.";
+      else if (pct >= 75) msgEl.textContent = "👏 Great job! Solid understanding with room to refine.";
+      else if (pct >= 60) msgEl.textContent = "📖 Good effort! Review the explanations to strengthen key concepts.";
+      else msgEl.textContent = "💡 Keep studying! Focus on the themes and plot details, then try again.";
+
+      // Scroll to score
+      scoreDisplay.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // Initialize
+    renderQuiz();
+  </script>
+</body>
+</html>
